@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2016, Integrity Project Ltd. All rights reserved.
+ * Copyright (c) 2008-2026, Integrity Project Ltd. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -139,6 +139,10 @@ public:
         remoteAddressNumericValue m_address;
         // The ordinal number
         uint16 m_ordinal;
+        // True if the export is a forwarder: its address lies inside the export
+        // directory, and 'm_forwarder' holds the "module.function" string
+        bool m_isForwarder;
+        cString m_forwarder;
 
         // See cSerializedObject::isValid.
         virtual bool isValid() const;

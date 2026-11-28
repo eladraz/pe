@@ -386,6 +386,10 @@
     <ClCompile Include="$(PELIB_PATH)\Source\pe\section.cpp" />
     <ClCompile Include="$(PELIB_PATH)\Source\pe\ntDirReloc.cpp" />
     <ClCompile Include="$(PELIB_PATH)\Source\pe\ntDirImport.cpp" />
+    <ClCompile Include="$(PELIB_PATH)\Source\pe\ntDirResource.cpp" />
+    <ClCompile Include="$(PELIB_PATH)\Source\pe\resourceFormats.cpp" />
+    <ClCompile Include="$(PELIB_PATH)\Source\pe\ntDirDelayImport.cpp" />
+    <ClCompile Include="$(PELIB_PATH)\Source\pe\ntDirTls.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="$(PELIB_PATH)\Include\pe\datastruct.h" />
@@ -403,6 +407,12 @@
     <ClInclude Include="$(PELIB_PATH)\Include\pe\sectionTypes.h" />
     <ClInclude Include="$(PELIB_PATH)\Include\pe\ntDirReloc.h" />
     <ClInclude Include="$(PELIB_PATH)\Include\pe\ntDirImport.h" />
+    <ClInclude Include="$(PELIB_PATH)\Include\pe\ntDirResource.h" />
+    <ClInclude Include="$(PELIB_PATH)\Include\pe\resourceFormats.h" />
+    <ClInclude Include="$(PELIB_PATH)\Include\pe\ntDirDelayImport.h" />
+    <ClInclude Include="$(PELIB_PATH)\Include\pe\ntDirTls.h" />
+    <ClInclude Include="$(PELIB_PATH)\Include\pe\resourceReader.h" />
+    <ClInclude Include="$(PELIB_PATH)\Source\pe\rvaReader.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

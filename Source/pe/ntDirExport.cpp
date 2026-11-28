@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2016, Integrity Project Ltd. All rights reserved.
+ * Copyright (c) 2008-2026, Integrity Project Ltd. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -137,22 +137,35 @@ void cNtDirExport::read(basicInput& stream,
         m_exportFunctions[oridinal].m_name = stream.readAsciiNullString();
     }
 
-    // Read the address for the functions
-    stream.seek(mpos + (m_exportDirectory.AddressOfFunctions - imageBase),
-                basicInput::IO_SEEK_SET);
-
+    // Read the address for the functions. An address inside the export
+    // directory is a forwarder: it points to a "module.function" string.
+    const uint64 directorySize = stream.length();
+    const uint tableStart = mpos + (m_exportDirectory.AddressOfFunctions - imageBase);
+    for (i = 0; i < m_exportFunctions.getSize(); i++)
+        m_exportFunctions[i].m_isForwarder = false;
     for (i = 0; i < m_exportDirectory.NumberOfFunctions; i++)
     {
         // The export addresses are 32 bit RVAs for both PE32 and PE32+
+        stream.seek(tableStart + i * sizeof(uint32), basicInput::IO_SEEK_SET);
         uint32 address = 0;
         stream.streamReadUint32(address);
         m_exportFunctions[i].m_address =
                        remoteAddressNumericValue(address, REMOTE_ADDRESS_32BIT);
+
+        m_exportFunctions[i].m_isForwarder = false;
+        if ((address != 0) && (address >= imageBase) &&
+            ((uint64)address - imageBase < directorySize))
+        {
+            m_exportFunctions[i].m_isForwarder = true;
+            stream.seek(mpos + (address - imageBase), basicInput::IO_SEEK_SET);
+            m_exportFunctions[i].m_forwarder = stream.readAsciiNullString();
+        }
     }
 
     // Add the entry point, if it exists
     if (entryPoint)
     {
+        m_exportFunctions[tableSize - 1].m_isForwarder = false;
         m_exportFunctions[tableSize - 1].m_isName = true;
         m_exportFunctions[tableSize - 1].m_name = ENTRYPOINT_NAME;
         m_exportFunctions[tableSize - 1].m_address = entryPoint;

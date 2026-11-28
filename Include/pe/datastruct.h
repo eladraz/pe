@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2016, Integrity Project Ltd. All rights reserved.
+ * Copyright (c) 2008-2026, Integrity Project Ltd. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -1044,6 +1044,25 @@ typedef struct XSTL_PACKED _IMAGE_IMPORT_DESCRIPTOR {
     DWORD   FirstThunk;                     // RVA to IAT (if bound this IAT has actual addresses)
 } IMAGE_IMPORT_DESCRIPTOR;
 typedef IMAGE_IMPORT_DESCRIPTOR UNALIGNED *PIMAGE_IMPORT_DESCRIPTOR;
+
+//
+// Delay-load import descriptor (IMAGE_DIRECTORY_ENTRY_DELAY_IMPORT). When the
+// Attributes bit 0 (dlattrRva) is set, the fields below are RVAs (version 2);
+// otherwise they are virtual addresses of the image base (version 1).
+//
+
+#define IMAGE_DELAYLOAD_DESCRIPTOR_ATTRIBUTE_RVA_BASED 0x1
+
+typedef struct XSTL_PACKED _IMAGE_DELAYLOAD_DESCRIPTOR {
+    DWORD   Attributes;
+    DWORD   DllNameRVA;                 // The name of the DLL (null terminated)
+    DWORD   ModuleHandleRVA;            // The HMODULE slot of the DLL
+    DWORD   ImportAddressTableRVA;      // The IAT, filled in at the first call
+    DWORD   ImportNameTableRVA;         // The ILT (PIMAGE_THUNK_DATA)
+    DWORD   BoundImportAddressTableRVA;
+    DWORD   UnloadInformationTableRVA;
+    DWORD   TimeDateStamp;
+} IMAGE_DELAYLOAD_DESCRIPTOR, *PIMAGE_DELAYLOAD_DESCRIPTOR;
 
 //
 // New format import descriptors pointed to by DataDirectory[ IMAGE_DIRECTORY_ENTRY_BOUND_IMPORT ]
