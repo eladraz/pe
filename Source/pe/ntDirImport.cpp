@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2016, Integrity Project Ltd. All rights reserved.
+ * Copyright (c) 2008-2026, Integrity Project Ltd. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -45,83 +45,8 @@
 #include "pe/datastruct.h"
 #include "pe/ntsectionheader.h"
 #include "pe/ntheader.h"
+#include "rvaReader.h"
 #include "pe/ntDirImport.h"
-
-/*
- * Locates the section which fully contains [rva, rva + length). Only the raw
- * data of a section is addressable. Returns NULL if no section contains the
- * range.
- */
-static cNtSectionHeader* findSection(const cList<cSectionPtr>& sections,
-                                     uint64 rva,
-                                     uint64 length)
-{
-    cList<cSectionPtr>::iterator i = sections.begin();
-    for (; i != sections.end(); ++i)
-    {
-        cNtSectionHeader* section = (cNtSectionHeader*)((*i).getPointer());
-        uint64 start = section->VirtualAddress;
-        uint64 end   = start + section->SizeOfRawData;
-        if ((rva >= start) && (rva < end) && (length <= end - rva))
-            return section;
-    }
-    return NULL;
-}
-
-/*
- * Reads 'length' bytes at the RVA 'rva'. Throw cException if the range is not
- * completely inside a section.
- */
-static void readRva(const cList<cSectionPtr>& sections,
-                    uint64 rva,
-                    void* buffer,
-                    uint length)
-{
-    cNtSectionHeader* section = findSection(sections, rva, length);
-    CHECK_MSG(section != NULL, "import table: RVA out of section bounds");
-
-    cForkStreamPtr stream = section->getSectionContentAccesser()->fork();
-    stream->seek(rva - section->VirtualAddress, basicInput::IO_SEEK_SET);
-    stream->pipeRead(buffer, length);
-}
-
-/*
- * Reads a null terminated ASCII string at the RVA 'rva'. The string must end
- * inside the section which contains its first byte.
- */
-static cString readRvaString(const cList<cSectionPtr>& sections, uint64 rva)
-{
-    cString result;
-    for (uint64 current = rva; ; current++)
-    {
-        char ch;
-        readRva(sections, current, &ch, sizeof(ch));
-        if (ch == 0)
-            break;
-        result += cString(ch);
-    }
-    return result;
-}
-
-/*
- * Reads one thunk (an entry of the ILT or the IAT) of PE32 (4 bytes) or
- * PE32+ (8 bytes) width.
- */
-static uint64 readThunk(const cList<cSectionPtr>& sections,
-                        uint64 rva,
-                        bool is64bit)
-{
-    if (is64bit)
-    {
-        uint64 thunk = 0;
-        readRva(sections, rva, &thunk, sizeof(thunk));
-        return thunk;
-    }
-
-    uint32 thunk = 0;
-    readRva(sections, rva, &thunk, sizeof(thunk));
-    return thunk;
-}
 
 cNtDirImport::cNtDirImport()
 {
@@ -170,7 +95,7 @@ void cNtDirImport::readDirectory(const cNtHeader& header,
     {
 
         IMAGE_IMPORT_DESCRIPTOR descriptor;
-        readRva(sections, address + offset, &descriptor, sizeof(descriptor));
+        rvaRead(sections, address + offset, &descriptor, sizeof(descriptor));
 
         if ((descriptor.OriginalFirstThunk == 0) &&
             (descriptor.TimeDateStamp == 0) &&
@@ -185,7 +110,7 @@ void cNtDirImport::readDirectory(const cNtHeader& header,
         CHECK_MSG(descriptor.FirstThunk != 0, "import table: module without an IAT");
 
         Module module;
-        module.name = readRvaString(sections, descriptor.Name);
+        module.name = rvaReadString(sections, descriptor.Name);
 
         // The ILT (OriginalFirstThunk) describes the imports. Some linkers
         // leave it empty, in which case the IAT is used as the lookup table.
@@ -195,7 +120,7 @@ void cNtDirImport::readDirectory(const cNtHeader& header,
 
         for (uint64 index = 0; ; index++)
         {
-            uint64 thunk = readThunk(sections,
+            uint64 thunk = rvaReadThunk(sections,
                                      lookupRva + index * thunkSize,
                                      is64bit);
             if (thunk == 0)
@@ -222,9 +147,9 @@ void cNtDirImport::readDirectory(const cNtHeader& header,
                 entry.byOrdinal = false;
                 entry.ordinal  = 0;
                 uint16 hint = 0;
-                readRva(sections, nameRva, &hint, sizeof(hint));
+                rvaRead(sections, nameRva, &hint, sizeof(hint));
                 entry.hint = hint;
-                entry.name = readRvaString(sections, (uint64)nameRva + sizeof(hint));
+                entry.name = rvaReadString(sections, (uint64)nameRva + sizeof(hint));
             }
 
             module.entries.append(entry);

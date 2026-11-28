@@ -45,6 +45,10 @@ list(APPEND PE_LIB_FILES
 	Source/pe/ntheader.cpp
 	Source/pe/ntDirReloc.cpp
 	Source/pe/ntDirImport.cpp
+	Source/pe/ntDirResource.cpp
+	Source/pe/resourceFormats.cpp
+	Source/pe/ntDirDelayImport.cpp
+	Source/pe/ntDirTls.cpp
 )
 
 add_library(pe_static STATIC ${PE_LIB_FILES})
@@ -81,4 +85,17 @@ if(PE_BUILD_TOOLS)
 	target_link_libraries(dumpPE pe_static ${LIBXSTLCM} ${LIBXSTL} ${LIBXSTL_DATA}
 	                      ${LIBXSTL_EXCEPT} ${LIBXSTL_OS} ${LIBXSTL_PARSER}
 	                      ${LIBXSTL_STREAM} ${LIBXSTL_UNIX} ${CMAKE_DL_LIBS} pthread)
+endif()
+
+option(PE_BUILD_TESTS "Build the pe tests" ON)
+if(PE_BUILD_TESTS)
+	enable_testing()
+	add_executable(peTests tests/peTests.cpp)
+	target_link_libraries(peTests pe_static ${LIBXSTLCM} ${LIBXSTL} ${LIBXSTL_DATA}
+	                      ${LIBXSTL_EXCEPT} ${LIBXSTL_OS} ${LIBXSTL_PARSER}
+	                      ${LIBXSTL_STREAM} ${LIBXSTL_UNIX} ${CMAKE_DL_LIBS} pthread)
+	add_test(NAME pe_resources
+	         COMMAND sh ${CMAKE_SOURCE_DIR}/tests/resources/run.sh
+	                 $<TARGET_FILE:peTests> $<TARGET_FILE:dumpPE>
+	                 ${CMAKE_BINARY_DIR}/tests/resources)
 endif()

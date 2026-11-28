@@ -1,0 +1,97 @@
+// Resource fixture for the pe resource tests (our own source, no MS content).
+// Compiled with llvm-rc and linked with lld-link as an i686 PE32 image. The
+// binary assets (icon.ico, cursor.cur, bitmap.bmp) are written by mkassets.py.
+
+// Integer ID, two languages: en-US (0x409) and de-DE (0x407)
+LANGUAGE 9, 1
+100 RCDATA { "english" }
+LANGUAGE 7, 1
+100 RCDATA { "german" }
+
+// Named (string) resource, neutral language
+LANGUAGE 0, 0
+MYDATA RCDATA { "named" }
+
+LANGUAGE 9, 1
+
+1 MENU
+{
+  POPUP "&File"
+  {
+    MENUITEM "&Open", 100
+    MENUITEM SEPARATOR
+    POPUP "Recent"
+    {
+      MENUITEM "one", 201
+    }
+  }
+  MENUITEM "E&xit", 101
+}
+
+2 MENUEX
+{
+  POPUP "&Edit", 1000, 0, 0
+  {
+    MENUITEM "Copy", 300, 0, 0
+  }
+  MENUITEM "Last", 301
+}
+
+1 DIALOG 10, 20, 200, 100
+STYLE 0x80C80040
+EXSTYLE 0x101
+CAPTION "Hello"
+FONT 8, "MS Shell"
+{
+  PUSHBUTTON "OK", 1, 10, 10, 50, 14
+  LTEXT "Name", 2, 10, 30, 50, 8
+  CONTROL "", 3, "Edit", 0x50010000, 10, 50, 80, 12, 0x200
+}
+
+2 DIALOGEX 0, 0, 120, 60
+STYLE 0x80000040
+CAPTION "Ex"
+FONT 9, "Arial", 700, 0, 1
+{
+  DEFPUSHBUTTON "Go", 10, 4, 4, 40, 12, 0x10000, 0, 0x1234
+}
+
+1 ACCELERATORS
+{
+  "^C", 100
+  "A", 101, ALT
+  112, 102, VIRTKEY
+}
+
+STRINGTABLE
+{
+  1, "one"
+  2, "two"
+  17, "seventeen"
+}
+
+1 ICON "icon.ico"
+2 CURSOR "cursor.cur"
+3 BITMAP "bitmap.bmp"
+
+1 VERSIONINFO
+FILEVERSION 1,2,3,4
+PRODUCTVERSION 1,2,3,4
+FILEFLAGSMASK 0x3F
+FILEFLAGS 0
+FILEOS 0x40004
+FILETYPE 1
+FILESUBTYPE 0
+{
+  BLOCK "StringFileInfo"
+  {
+    BLOCK "040904B0"
+    {
+      VALUE "CompanyName", "Acme"
+    }
+  }
+  BLOCK "VarFileInfo"
+  {
+    VALUE "Translation", 0x409, 1200
+  }
+}

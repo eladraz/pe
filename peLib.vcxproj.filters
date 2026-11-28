@@ -51,6 +51,18 @@
     <ClCompile Include="$(PELIB_PATH)\Source\pe\ntDirImport.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="$(PELIB_PATH)\Source\pe\ntDirResource.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="$(PELIB_PATH)\Source\pe\resourceFormats.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="$(PELIB_PATH)\Source\pe\ntDirDelayImport.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="$(PELIB_PATH)\Source\pe\ntDirTls.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="$(PELIB_PATH)\Include\pe\datastruct.h">
@@ -96,6 +108,24 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="$(PELIB_PATH)\Include\pe\ntDirImport.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="$(PELIB_PATH)\Include\pe\ntDirResource.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="$(PELIB_PATH)\Include\pe\resourceFormats.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="$(PELIB_PATH)\Include\pe\ntDirDelayImport.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="$(PELIB_PATH)\Include\pe\ntDirTls.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="$(PELIB_PATH)\Include\pe\resourceReader.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="$(PELIB_PATH)\Source\pe\rvaReader.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
