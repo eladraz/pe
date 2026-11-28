@@ -49,4 +49,20 @@ build x64 x86_64-pc-windows-msvc x64
 
 "$peTests" "$work/fixture-x86.exe" "$work"
 "$peTests" "$work/fixture-x64.exe" "$work"
+
+# dumpPE must show the decoded tree and the delay-load and TLS tables
+check() {
+    out="$1"; shift
+    for pat in "$@"; do
+        echo "$out" | grep -qF -- "$pat" || { echo "FAIL: dumpPE output lacks: $pat"; exit 1; }
+    done
+}
+check "$("$dump" --resources "$work/fixture-x86.exe")" \
+    "RT_MENU (4)" "MENUEX" "DIALOGEX at 0,0" "[17] \"seventeen\"" \
+    "hotspot=3,5" "CompanyName" "key=0041 flags=0010 command=101"
+check "$("$dump" --resources "$work/fixture-x64.exe")" "RT_VERSION (16)" "\"Translation\" = 4 bytes"
+check "$("$dump" --delay "$work/fixture-x86.exe")" "user32.dll (v2)" "MessageBoxA"
+check "$("$dump" --delay "$work/fixture-x64.exe")" "user32.dll (v2)" "MessageBoxA"
+check "$("$dump" --tls "$work/fixture-x86.exe")" "PE32" "count=1"
+check "$("$dump" --tls "$work/fixture-x64.exe")" "PE32+" "count=1"
 echo "resources: OK"
