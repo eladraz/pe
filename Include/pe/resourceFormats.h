@@ -197,8 +197,10 @@ struct cResString {
 };
 
 /*
- * One entry of a GROUP_ICON or GROUP_CURSOR directory. For a cursor, width
- * and height are the cursor size and planes/bitCount are not used.
+ * One entry of a GROUP_ICON or GROUP_CURSOR directory. The width and height
+ * are stored as they are: for a cursor the height is twice the image height
+ * (XOR and AND masks), and for an icon a value of 0 means 256. For a cursor
+ * the planes and bitCount fields are not the image format.
  */
 struct cResGroupEntry {
     cResGroupEntry();
