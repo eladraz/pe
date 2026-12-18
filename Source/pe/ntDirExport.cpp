@@ -98,52 +98,62 @@ void cNtDirExport::read(basicInput& stream,
                 basicInput::IO_SEEK_SET);
     m_moduleName = stream.readAsciiNullString();
 
-    // There are 3 components for each export enrty: Name, address and ordinal
-    // value.
-
-    // Calculate the needed table size
-    uint tableSize = t_max(m_exportDirectory.NumberOfFunctions,
-                      m_exportDirectory.NumberOfNames);
+    // The export address table has NumberOfFunctions entries, indexed by the
+    // biased ordinal (ordinal - OrdinalBase). The name pointer and name ordinal
+    // tables have NumberOfNames entries each. As in the Windows loader, the two
+    // name tables are read only when NumberOfNames is not 0: a module that
+    // exports by ordinal alone may leave AddressOfNames and AddressOfNameOrdinals
+    // pointing at nothing (or at unrelated data), and they are never consulted.
+    const uint numberOfFunctions = m_exportDirectory.NumberOfFunctions;
+    const uint numberOfNames = m_exportDirectory.NumberOfNames;
+    const uint16 ordinalBase = (uint16)m_exportDirectory.Base;
+    uint tableSize = numberOfFunctions;
     if (entryPoint)
         tableSize++;
 
-    // Read the function table and their names
+    // Initialise every entry: an ordinal-only export has no name.
     m_exportFunctions.changeSize(tableSize);
-
-    // Read the ordinal values
-    stream.seek(mpos + (m_exportDirectory.AddressOfNameOrdinals - imageBase),
-                basicInput::IO_SEEK_SET);
     uint i;
-    for (i = 0; i < m_exportFunctions.getSize(); i++)
-        stream.streamReadUint16((uint16&)m_exportFunctions[i].m_ordinal);
-
-
-    // Read the name table
-   cSArray<uint32> namePointers(m_exportDirectory.NumberOfNames);
-   stream.seek(mpos + (m_exportDirectory.AddressOfNames - imageBase),
-                basicInput::IO_SEEK_SET);
-
-    for (i = 0; i < m_exportDirectory.NumberOfNames; ++i)
-        stream.streamReadUint32(namePointers[i]);
-
-    // Read the real names
-    for (i = 0; i < m_exportDirectory.NumberOfNames; ++i)
+    for (i = 0; i < tableSize; i++)
     {
-        stream.seek(mpos + (namePointers[i] - imageBase),
-                    basicInput::IO_SEEK_SET);
+        m_exportFunctions[i].m_isName = false;
+        m_exportFunctions[i].m_ordinal = (uint16)(ordinalBase + i);
+        m_exportFunctions[i].m_isForwarder = false;
+    }
 
-        uint oridinal = m_exportFunctions[i].m_ordinal;
-        m_exportFunctions[oridinal].m_isName = true;
-        m_exportFunctions[oridinal].m_name = stream.readAsciiNullString();
+    // Read the name pointers and the name ordinals (index into the address table).
+    cSArray<uint32> namePointers(numberOfNames);
+    cSArray<uint16> nameOrdinals(numberOfNames);
+    if (numberOfNames != 0)
+    {
+        stream.seek(mpos + (m_exportDirectory.AddressOfNameOrdinals - imageBase),
+                    basicInput::IO_SEEK_SET);
+        for (i = 0; i < numberOfNames; i++)
+            stream.streamReadUint16(nameOrdinals[i]);
+
+        stream.seek(mpos + (m_exportDirectory.AddressOfNames - imageBase),
+                    basicInput::IO_SEEK_SET);
+        for (i = 0; i < numberOfNames; i++)
+            stream.streamReadUint32(namePointers[i]);
+    }
+
+    // Read the real names. A name whose ordinal index is outside the address
+    // table is not an export (the loader does not find it), so it is skipped.
+    for (i = 0; i < numberOfNames; i++)
+    {
+        const uint index = nameOrdinals[i];
+        if (index >= numberOfFunctions)
+            continue;
+        stream.seek(mpos + (namePointers[i] - imageBase), basicInput::IO_SEEK_SET);
+        m_exportFunctions[index].m_isName = true;
+        m_exportFunctions[index].m_name = stream.readAsciiNullString();
     }
 
     // Read the address for the functions. An address inside the export
     // directory is a forwarder: it points to a "module.function" string.
     const uint64 directorySize = stream.length();
     const uint tableStart = mpos + (m_exportDirectory.AddressOfFunctions - imageBase);
-    for (i = 0; i < m_exportFunctions.getSize(); i++)
-        m_exportFunctions[i].m_isForwarder = false;
-    for (i = 0; i < m_exportDirectory.NumberOfFunctions; i++)
+    for (i = 0; i < numberOfFunctions; i++)
     {
         // The export addresses are 32 bit RVAs for both PE32 and PE32+
         stream.seek(tableStart + i * sizeof(uint32), basicInput::IO_SEEK_SET);

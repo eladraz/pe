@@ -815,6 +815,123 @@ static void testDirectoriesMalformed(const cNtHeader& nt, const char* workdir,
 }
 
 /*
+ * Reads the export directory of a file on disk into 'table'. Returns false when
+ * the parser throws.
+ */
+static bool exportsRead(const char* path, cNtDirExport::ExportTable& table)
+{
+    cFileStream stream(path);
+    cDosHeader dos(stream, false);
+    stream.seek(dos.e_lfanew, basicInput::IO_SEEK_SET);
+    cNtHeader nt(stream);
+    try
+    {
+        cNtDirExport exports;
+        exports.readDirectory(nt);
+        table = exports.getExportArray();
+    }
+    catch (...)
+    {
+        return false;
+    }
+    return true;
+}
+
+/*
+ * Export tables that the loader must accept: a module with NumberOfNames 0
+ * (exports by ordinal only, as the MFC DLLs), whose name tables point outside
+ * the export directory, and a name whose ordinal index is out of range.
+ * Ordinals are OrdinalBase + index into the address table, for every export.
+ */
+static void testExportOrdinals(const cNtHeader& nt, const char* workdir,
+                               const cArray<uint8>& original)
+{
+    cNtDirExport exports;
+    exports.readDirectory(nt);
+    cNtDirExport::ExportTable orig = exports.getExportArray();
+
+    const uint dirRva = nt.OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_EXPORT].VirtualAddress;
+    const uint dirSize = nt.OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_EXPORT].Size;
+    const uint dirOff = fileOffsetOfRva(nt, dirRva);
+    EXPECT(dirOff != 0);
+    if (dirOff == 0)
+        return;
+
+    // IMAGE_EXPORT_DIRECTORY: Base at +16, NumberOfFunctions +20, NumberOfNames +24,
+    // AddressOfNames +32, AddressOfNameOrdinals +36
+    const uint base = getUint32(original, dirOff + 16);
+    const uint functions = getUint32(original, dirOff + 20);
+    const uint names = getUint32(original, dirOff + 24);
+    const uint ordinalsRva = getUint32(original, dirOff + 36);
+    // readDirectory appends the entry point after the address table
+    const uint extra = nt.OptionalHeader.AddressOfEntryPoint ? 1 : 0;
+    EXPECT(orig.getSize() == functions + extra);
+    EXPECT(names != 0 && functions != 0);
+
+    uint namedOriginal = 0;
+    for (uint i = 0; i < functions; i++)
+    {
+        EXPECT((uint)orig[i].m_ordinal == base + i);
+        if (orig[i].m_isName)
+            namedOriginal++;
+    }
+    EXPECT(namedOriginal == names);
+
+    char path[512];
+    cArray<uint8> bytes(original);
+    cNtDirExport::ExportTable table;
+
+    // Ordinal-only, name tables outside the image (the mfc30.dll layout).
+    snprintf(path, sizeof(path), "%s/ordonly.exe", workdir);
+    bytes = original;
+    putUint32(bytes, dirOff + 24, 0);
+    putUint32(bytes, dirOff + 32, 0x7FFFFF00UL);
+    putUint32(bytes, dirOff + 36, 0x7FFFFF00UL);
+    EXPECT(writeFile(path, bytes));
+    EXPECT(exportsRead(path, table));
+    EXPECT(table.getSize() == functions + extra);
+    bool anyNamed = false, ordinalsOk = true, forwarder = false;
+    for (uint i = 0; i < functions; i++)
+    {
+        if (table[i].m_isName)
+            anyNamed = true;
+        if ((uint)table[i].m_ordinal != base + i)
+            ordinalsOk = false;
+        if (table[i].m_isForwarder && table[i].m_forwarder == cString("kernel32.HeapAlloc"))
+            forwarder = true;
+    }
+    EXPECT(!anyNamed);
+    EXPECT(ordinalsOk);
+    EXPECT(forwarder);
+
+    // Ordinal-only, the name ordinal table starts inside the directory and runs
+    // past its end (the mfco30.dll layout): it must not be read at all.
+    snprintf(path, sizeof(path), "%s/ordinside.exe", workdir);
+    bytes = original;
+    putUint32(bytes, dirOff + 24, 0);
+    putUint32(bytes, dirOff + 36, dirRva + dirSize - 2);
+    EXPECT(writeFile(path, bytes));
+    EXPECT(exportsRead(path, table));
+    EXPECT(table.getSize() == functions + extra);
+
+    // A name whose ordinal index is past the address table is not an export:
+    // it is skipped, and the other names are kept.
+    snprintf(path, sizeof(path), "%s/ordrange.exe", workdir);
+    bytes = original;
+    uint nameOrdinals = fileOffsetOfRva(nt, ordinalsRva);
+    EXPECT(nameOrdinals != 0);
+    bytes[nameOrdinals] = (uint8)functions;
+    bytes[nameOrdinals + 1] = (uint8)(functions >> 8);
+    EXPECT(writeFile(path, bytes));
+    EXPECT(exportsRead(path, table));
+    uint namedNow = 0;
+    for (uint i = 0; i < functions; i++)
+        if (table[i].m_isName)
+            namedNow++;
+    EXPECT(namedNow == namedOriginal - 1);
+}
+
+/*
  * Malformed directories must throw, never read outside the image.
  */
 static void testMalformed(cNtHeader& nt, const char* workdir,
@@ -988,6 +1105,7 @@ int main(int argc, const char** argv)
         testFormatsMalformed();
         testDirectories(nt, nt.is64bit());
         testDirectoriesMalformed(nt, argv[2], original);
+        testExportOrdinals(nt, argv[2], original);
         testMalformed(nt, argv[2], original);
         testFormatsReview();
         testDelayV1(nt, argv[2], original);
