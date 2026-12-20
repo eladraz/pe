@@ -218,7 +218,7 @@ static void testLookup(const cNtHeader& nt)
     Res resources;
     resources.readDirectory(nt);
 
-    Res::Id rcdata = Res::Id::fromId(Res::RES_RCDATA);
+    Res::Id rcdata = Res::Id::fromId(Res::RESTYPE_RCDATA);
     Res::Id id100  = Res::Id::fromId(100);
     Res::Id en     = Res::Id::fromId(0x409);
     Res::Id de     = Res::Id::fromId(0x407);
@@ -227,7 +227,7 @@ static void testLookup(const cNtHeader& nt)
 
     EXPECT(resources.getTypes().length() == 11);
     EXPECT(resources.findType(rcdata) != NULL);
-    EXPECT(resources.findType(Res::Id::fromId(Res::RES_MENU)) != NULL);
+    EXPECT(resources.findType(Res::Id::fromId(Res::RESTYPE_MENU)) != NULL);
     EXPECT(resources.findType(Res::Id::fromId(99)) == NULL);
     EXPECT(resources.findName(rcdata, id100) != NULL);
     EXPECT(resources.findName(rcdata, Res::Id::fromId(7)) == NULL);
@@ -330,7 +330,7 @@ static void testFormats(const cNtHeader& nt)
     const cNtDirResource::Data* d;
 
     // RT_MENU: a MENU template with a popup, a separator and a nested popup
-    d = leafData(res, Res::RES_MENU, 1, 0x409);
+    d = leafData(res, Res::RESTYPE_MENU, 1, 0x409);
     EXPECT(d != NULL);
     cResMenu menu;
     if (d != NULL)
@@ -358,7 +358,7 @@ static void testFormats(const cNtHeader& nt)
     }
 
     // RT_MENU with MENUEX: the popup carries its own ID
-    d = leafData(res, Res::RES_MENU, 2, 0x409);
+    d = leafData(res, Res::RESTYPE_MENU, 2, 0x409);
     cResMenu menuEx;
     if (d != NULL)
         cResourceParser::parseMenu(d->bytes.getBuffer(), d->bytes.getSize(), menuEx);
@@ -373,7 +373,7 @@ static void testFormats(const cNtHeader& nt)
     }
 
     // RT_DIALOG: DIALOG with a font and three controls
-    d = leafData(res, Res::RES_DIALOG, 1, 0x409);
+    d = leafData(res, Res::RESTYPE_DIALOG, 1, 0x409);
     cResDialog dialog;
     if (d != NULL)
         cResourceParser::parseDialog(d->bytes.getBuffer(), d->bytes.getSize(), dialog);
@@ -397,7 +397,7 @@ static void testFormats(const cNtHeader& nt)
     }
 
     // RT_DIALOG with DIALOGEX: the font has a weight and the item a help ID
-    d = leafData(res, Res::RES_DIALOG, 2, 0x409);
+    d = leafData(res, Res::RESTYPE_DIALOG, 2, 0x409);
     cResDialog dialogEx;
     if (d != NULL)
         cResourceParser::parseDialog(d->bytes.getBuffer(), d->bytes.getSize(), dialogEx);
@@ -415,7 +415,7 @@ static void testFormats(const cNtHeader& nt)
     }
 
     // RT_ACCELERATOR: three entries, the last one has FLAST
-    d = leafData(res, Res::RES_ACCELERATOR, 1, 0x409);
+    d = leafData(res, Res::RESTYPE_ACCELERATOR, 1, 0x409);
     cList<cResAccelerator> accel;
     if (d != NULL)
         cResourceParser::parseAccelerators(d->bytes.getBuffer(), d->bytes.getSize(), accel);
@@ -429,7 +429,7 @@ static void testFormats(const cNtHeader& nt)
     }
 
     // RT_STRING: block 1 holds IDs 0..15, block 2 holds IDs 16..31
-    d = leafData(res, Res::RES_STRING, 1, 0x409);
+    d = leafData(res, Res::RESTYPE_STRING, 1, 0x409);
     cList<cResString> strings;
     if (d != NULL)
         cResourceParser::parseStringTable(d->bytes.getBuffer(), d->bytes.getSize(), 1, strings);
@@ -440,7 +440,7 @@ static void testFormats(const cNtHeader& nt)
         EXPECT(wideIs(nth(strings, 2).text, "two"));
         EXPECT(nth(strings, 0).text.getSize() == 0);
     }
-    d = leafData(res, Res::RES_STRING, 2, 0x409);
+    d = leafData(res, Res::RESTYPE_STRING, 2, 0x409);
     if (d != NULL)
         cResourceParser::parseStringTable(d->bytes.getBuffer(), d->bytes.getSize(), 2, strings);
     EXPECT(strings.length() == 16);
@@ -450,7 +450,7 @@ static void testFormats(const cNtHeader& nt)
     }
 
     // RT_GROUP_ICON -> RT_ICON: a 16x16 32 bpp icon with an AND mask
-    d = leafData(res, Res::RES_GROUP_ICON, 1, 0x409);
+    d = leafData(res, Res::RESTYPE_GROUP_ICON, 1, 0x409);
     cResGroup icons;
     if (d != NULL)
         cResourceParser::parseGroup(d->bytes.getBuffer(), d->bytes.getSize(), false, icons);
@@ -459,7 +459,7 @@ static void testFormats(const cNtHeader& nt)
     {
         const cResGroupEntry& e = nth(icons.entries, 0);
         EXPECT(e.width == 16 && e.height == 16 && e.bitCount == 32);
-        d = leafData(res, Res::RES_ICON, e.id, 0x409);
+        d = leafData(res, Res::RESTYPE_ICON, e.id, 0x409);
         cResImage icon;
         if (d != NULL)
             cResourceParser::parseIcon(d->bytes.getBuffer(), d->bytes.getSize(), icon);
@@ -469,7 +469,7 @@ static void testFormats(const cNtHeader& nt)
     }
 
     // RT_GROUP_CURSOR -> RT_CURSOR: the hotspot is in the cursor resource
-    d = leafData(res, Res::RES_GROUP_CURSOR, 2, 0x409);
+    d = leafData(res, Res::RESTYPE_GROUP_CURSOR, 2, 0x409);
     cResGroup cursors;
     if (d != NULL)
         cResourceParser::parseGroup(d->bytes.getBuffer(), d->bytes.getSize(), true, cursors);
@@ -477,7 +477,7 @@ static void testFormats(const cNtHeader& nt)
     if (cursors.entries.length() == 1)
     {
         const cResGroupEntry& e = nth(cursors.entries, 0);
-        d = leafData(res, Res::RES_CURSOR, e.id, 0x409);
+        d = leafData(res, Res::RESTYPE_CURSOR, e.id, 0x409);
         cResImage cursor;
         if (d != NULL)
             cResourceParser::parseCursor(d->bytes.getBuffer(), d->bytes.getSize(), cursor);
@@ -486,7 +486,7 @@ static void testFormats(const cNtHeader& nt)
     }
 
     // RT_BITMAP: a DIB with a palette and no file header
-    d = leafData(res, Res::RES_BITMAP, 3, 0x409);
+    d = leafData(res, Res::RESTYPE_BITMAP, 3, 0x409);
     cResDib bitmap;
     if (d != NULL)
         cResourceParser::parseBitmap(d->bytes.getBuffer(), d->bytes.getSize(), bitmap);
@@ -495,7 +495,7 @@ static void testFormats(const cNtHeader& nt)
     EXPECT(bitmap.bitsSize == 8 && bitmap.maskSize == 0);
 
     // RT_VERSION: the fixed info, and the StringFileInfo / VarFileInfo tree
-    d = leafData(res, Res::RES_VERSION, 1, 0x409);
+    d = leafData(res, Res::RESTYPE_VERSION, 1, 0x409);
     cResVersion version;
     if (d != NULL)
         cResourceParser::parseVersion(d->bytes.getBuffer(), d->bytes.getSize(), version);
@@ -573,13 +573,13 @@ static void testFormatsTruncated(const cNtHeader& nt)
     res.readDirectory(nt);
     struct Case { uint type; uint name; uint kind; };
     const Case cases[] = {
-        { Res::RES_MENU, 1, KIND_MENU }, { Res::RES_MENU, 2, KIND_MENU },
-        { Res::RES_DIALOG, 1, KIND_DIALOG }, { Res::RES_DIALOG, 2, KIND_DIALOG },
-        { Res::RES_ACCELERATOR, 1, KIND_ACCEL }, { Res::RES_STRING, 1, KIND_STRING },
-        { Res::RES_GROUP_ICON, 1, KIND_GROUP_ICON },
-        { Res::RES_GROUP_CURSOR, 2, KIND_GROUP_CURSOR },
-        { Res::RES_ICON, 1, KIND_ICON }, { Res::RES_CURSOR, 2, KIND_CURSOR },
-        { Res::RES_BITMAP, 3, KIND_BITMAP }, { Res::RES_VERSION, 1, KIND_VERSION }
+        { Res::RESTYPE_MENU, 1, KIND_MENU }, { Res::RESTYPE_MENU, 2, KIND_MENU },
+        { Res::RESTYPE_DIALOG, 1, KIND_DIALOG }, { Res::RESTYPE_DIALOG, 2, KIND_DIALOG },
+        { Res::RESTYPE_ACCELERATOR, 1, KIND_ACCEL }, { Res::RESTYPE_STRING, 1, KIND_STRING },
+        { Res::RESTYPE_GROUP_ICON, 1, KIND_GROUP_ICON },
+        { Res::RESTYPE_GROUP_CURSOR, 2, KIND_GROUP_CURSOR },
+        { Res::RESTYPE_ICON, 1, KIND_ICON }, { Res::RESTYPE_CURSOR, 2, KIND_CURSOR },
+        { Res::RESTYPE_BITMAP, 3, KIND_BITMAP }, { Res::RESTYPE_VERSION, 1, KIND_VERSION }
     };
     for (uint c = 0; c < sizeof(cases) / sizeof(cases[0]); c++)
     {
@@ -963,7 +963,7 @@ static void testMalformed(cNtHeader& nt, const char* workdir,
     // then reads type entries and must reject them (no cycles).
     snprintf(path, sizeof(path), "%s/cycle.exe", workdir);
     bytes = original;
-    uint typeDir = subdirOfId(bytes, rsrc, Res::RES_RCDATA, rsrc);
+    uint typeDir = subdirOfId(bytes, rsrc, Res::RESTYPE_RCDATA, rsrc);
     putUint32(bytes, typeDir + 16 + 4, 0x80000000UL);
     EXPECT(writeFile(path, bytes));
     EXPECT(fileRejected(path));
@@ -1067,7 +1067,7 @@ static void testDelayV1(const cNtHeader& nt, const char* workdir,
     // A data entry with a 4 GB size must be rejected before any allocation
     cNtHeader& nt2 = patched;
     uint rsrc = resourceFileOffset(nt2);
-    uint typeDir = subdirOfId(original, rsrc, Res::RES_RCDATA, rsrc);
+    uint typeDir = subdirOfId(original, rsrc, Res::RESTYPE_RCDATA, rsrc);
     uint nameDir = subdirOfId(original, typeDir, 100, rsrc);
     uint leaf = rsrc + getUint32(original, nameDir + 16 + 4);
     bytes = original;

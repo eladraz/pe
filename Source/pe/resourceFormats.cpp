@@ -63,7 +63,9 @@
 #define DIB_BI_RLE4        2
 #define DIB_BI_BITFIELDS  3
 // VS_FIXEDFILEINFO signature
+#ifndef VS_FFI_SIGNATURE
 #define VS_FFI_SIGNATURE   0xFEEF04BD
+#endif
 #define VS_FFI_SIZE        52
 // PNG signature (first 8 bytes of a PNG image)
 static const uint8 PNG_SIGNATURE[8] = { 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A };

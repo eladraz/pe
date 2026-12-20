@@ -99,21 +99,21 @@ static const char* getResourceTypeName(uint16 type)
 {
     switch (type)
     {
-    case cNtDirResource::RES_CURSOR:       return "RT_CURSOR";
-    case cNtDirResource::RES_BITMAP:       return "RT_BITMAP";
-    case cNtDirResource::RES_ICON:         return "RT_ICON";
-    case cNtDirResource::RES_MENU:         return "RT_MENU";
-    case cNtDirResource::RES_DIALOG:       return "RT_DIALOG";
-    case cNtDirResource::RES_STRING:       return "RT_STRING";
-    case cNtDirResource::RES_FONTDIR:      return "RT_FONTDIR";
-    case cNtDirResource::RES_FONT:         return "RT_FONT";
-    case cNtDirResource::RES_ACCELERATOR:  return "RT_ACCELERATOR";
-    case cNtDirResource::RES_RCDATA:       return "RT_RCDATA";
-    case cNtDirResource::RES_MESSAGETABLE: return "RT_MESSAGETABLE";
-    case cNtDirResource::RES_GROUP_CURSOR: return "RT_GROUP_CURSOR";
-    case cNtDirResource::RES_GROUP_ICON:   return "RT_GROUP_ICON";
-    case cNtDirResource::RES_VERSION:      return "RT_VERSION";
-    case cNtDirResource::RES_MANIFEST:     return "RT_MANIFEST";
+    case cNtDirResource::RESTYPE_CURSOR:       return "RT_CURSOR";
+    case cNtDirResource::RESTYPE_BITMAP:       return "RT_BITMAP";
+    case cNtDirResource::RESTYPE_ICON:         return "RT_ICON";
+    case cNtDirResource::RESTYPE_MENU:         return "RT_MENU";
+    case cNtDirResource::RESTYPE_DIALOG:       return "RT_DIALOG";
+    case cNtDirResource::RESTYPE_STRING:       return "RT_STRING";
+    case cNtDirResource::RESTYPE_FONTDIR:      return "RT_FONTDIR";
+    case cNtDirResource::RESTYPE_FONT:         return "RT_FONT";
+    case cNtDirResource::RESTYPE_ACCELERATOR:  return "RT_ACCELERATOR";
+    case cNtDirResource::RESTYPE_RCDATA:       return "RT_RCDATA";
+    case cNtDirResource::RESTYPE_MESSAGETABLE: return "RT_MESSAGETABLE";
+    case cNtDirResource::RESTYPE_GROUP_CURSOR: return "RT_GROUP_CURSOR";
+    case cNtDirResource::RESTYPE_GROUP_ICON:   return "RT_GROUP_ICON";
+    case cNtDirResource::RESTYPE_VERSION:      return "RT_VERSION";
+    case cNtDirResource::RESTYPE_MANIFEST:     return "RT_MANIFEST";
     default:                               return NULL;
     }
 }
@@ -216,7 +216,7 @@ static void printResourceSummary(uint type, const cNtDirResource::Id& name,
     {
         switch (type)
         {
-        case cNtDirResource::RES_MENU:
+        case cNtDirResource::RESTYPE_MENU:
         {
             cResMenu menu;
             cResourceParser::parseMenu(data, size, menu);
@@ -224,7 +224,7 @@ static void printResourceSummary(uint type, const cNtDirResource::Id& name,
             printMenuItems(menu.items, depth + 1);
             break;
         }
-        case cNtDirResource::RES_DIALOG:
+        case cNtDirResource::RESTYPE_DIALOG:
         {
             cResDialog dialog;
             cResourceParser::parseDialog(data, size, dialog);
@@ -269,7 +269,7 @@ static void printResourceSummary(uint type, const cNtDirResource::Id& name,
             }
             break;
         }
-        case cNtDirResource::RES_ACCELERATOR:
+        case cNtDirResource::RESTYPE_ACCELERATOR:
         {
             cList<cResAccelerator> table;
             cResourceParser::parseAccelerators(data, size, table);
@@ -282,7 +282,7 @@ static void printResourceSummary(uint type, const cNtDirResource::Id& name,
             }
             break;
         }
-        case cNtDirResource::RES_STRING:
+        case cNtDirResource::RESTYPE_STRING:
         {
             cList<cResString> strings;
             cResourceParser::parseStringTable(data, size, name.isString ? 1 : name.id, strings);
@@ -297,10 +297,10 @@ static void printResourceSummary(uint type, const cNtDirResource::Id& name,
             }
             break;
         }
-        case cNtDirResource::RES_GROUP_ICON:
-        case cNtDirResource::RES_GROUP_CURSOR:
+        case cNtDirResource::RESTYPE_GROUP_ICON:
+        case cNtDirResource::RESTYPE_GROUP_CURSOR:
         {
-            bool cursor = (type == cNtDirResource::RES_GROUP_CURSOR);
+            bool cursor = (type == cNtDirResource::RESTYPE_GROUP_CURSOR);
             cResGroup group;
             cResourceParser::parseGroup(data, size, cursor, group);
             cout << indentOf(depth) << (cursor ? "GROUP_CURSOR" : "GROUP_ICON")
@@ -314,11 +314,11 @@ static void printResourceSummary(uint type, const cNtDirResource::Id& name,
             }
             break;
         }
-        case cNtDirResource::RES_ICON:
-        case cNtDirResource::RES_CURSOR:
+        case cNtDirResource::RESTYPE_ICON:
+        case cNtDirResource::RESTYPE_CURSOR:
         {
             cResImage image;
-            if (type == cNtDirResource::RES_CURSOR)
+            if (type == cNtDirResource::RESTYPE_CURSOR)
                 cResourceParser::parseCursor(data, size, image);
             else
                 cResourceParser::parseIcon(data, size, image);
@@ -334,7 +334,7 @@ static void printResourceSummary(uint type, const cNtDirResource::Id& name,
             cout << endl;
             break;
         }
-        case cNtDirResource::RES_BITMAP:
+        case cNtDirResource::RESTYPE_BITMAP:
         {
             cResDib dib;
             cResourceParser::parseBitmap(data, size, dib);
@@ -343,7 +343,7 @@ static void printResourceSummary(uint type, const cNtDirResource::Id& name,
                  << " pixels=" << dib.bitsSize << " bytes" << endl;
             break;
         }
-        case cNtDirResource::RES_VERSION:
+        case cNtDirResource::RESTYPE_VERSION:
         {
             cResVersion version;
             cResourceParser::parseVersion(data, size, version);
