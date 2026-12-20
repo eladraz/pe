@@ -1046,25 +1046,6 @@ typedef struct XSTL_PACKED _IMAGE_IMPORT_DESCRIPTOR {
 typedef IMAGE_IMPORT_DESCRIPTOR UNALIGNED *PIMAGE_IMPORT_DESCRIPTOR;
 
 //
-// Delay-load import descriptor (IMAGE_DIRECTORY_ENTRY_DELAY_IMPORT). When the
-// Attributes bit 0 (dlattrRva) is set, the fields below are RVAs (version 2);
-// otherwise they are virtual addresses of the image base (version 1).
-//
-
-#define IMAGE_DELAYLOAD_DESCRIPTOR_ATTRIBUTE_RVA_BASED 0x1
-
-typedef struct XSTL_PACKED _IMAGE_DELAYLOAD_DESCRIPTOR {
-    DWORD   Attributes;
-    DWORD   DllNameRVA;                 // The name of the DLL (null terminated)
-    DWORD   ModuleHandleRVA;            // The HMODULE slot of the DLL
-    DWORD   ImportAddressTableRVA;      // The IAT, filled in at the first call
-    DWORD   ImportNameTableRVA;         // The ILT (PIMAGE_THUNK_DATA)
-    DWORD   BoundImportAddressTableRVA;
-    DWORD   UnloadInformationTableRVA;
-    DWORD   TimeDateStamp;
-} IMAGE_DELAYLOAD_DESCRIPTOR, *PIMAGE_DELAYLOAD_DESCRIPTOR;
-
-//
 // New format import descriptors pointed to by DataDirectory[ IMAGE_DIRECTORY_ENTRY_BOUND_IMPORT ]
 //
 
@@ -1524,6 +1505,27 @@ typedef struct _GUID {
 #define IMAGE_FILE_MACHINE_RISCV128          0x5128  // RISC-V 128-bit address space
 #endif
 
+
+//
+// Delay-load import descriptor (IMAGE_DIRECTORY_ENTRY_DELAY_IMPORT). When the
+// Attributes bit 0 (dlattrRva) is set, the fields below are RVAs (version 2);
+// otherwise they are virtual addresses of the image base (version 1).
+// Defined outside the WINNT.H guard under a PE_ name: winnt.h declares
+// Attributes as a bit-field union, so the plain DWORD layout is kept here.
+//
+
+#define PE_DELAYLOAD_ATTRIBUTE_RVA_BASED 0x1
+
+typedef struct XSTL_PACKED _PE_DELAYLOAD_DESCRIPTOR {
+    DWORD   Attributes;
+    DWORD   DllNameRVA;                 // The name of the DLL (null terminated)
+    DWORD   ModuleHandleRVA;            // The HMODULE slot of the DLL
+    DWORD   ImportAddressTableRVA;      // The IAT, filled in at the first call
+    DWORD   ImportNameTableRVA;         // The ILT (PIMAGE_THUNK_DATA)
+    DWORD   BoundImportAddressTableRVA;
+    DWORD   UnloadInformationTableRVA;
+    DWORD   TimeDateStamp;
+} PE_DELAYLOAD_DESCRIPTOR;
 
 #endif // __TBA_PE_DATASTRUCT_H
 

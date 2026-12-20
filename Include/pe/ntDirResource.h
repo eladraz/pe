@@ -54,27 +54,27 @@ class cNtDirResource : public cNtDirectory {
 public:
     // Predefined resource types (the RT_* values of winuser.h)
     enum {
-        RES_CURSOR        = 1,
-        RES_BITMAP        = 2,
-        RES_ICON          = 3,
-        RES_MENU          = 4,
-        RES_DIALOG        = 5,
-        RES_STRING        = 6,
-        RES_FONTDIR       = 7,
-        RES_FONT          = 8,
-        RES_ACCELERATOR   = 9,
-        RES_RCDATA        = 10,
-        RES_MESSAGETABLE  = 11,
-        RES_GROUP_CURSOR  = 12,
-        RES_GROUP_ICON    = 14,
-        RES_VERSION       = 16,
-        RES_DLGINCLUDE    = 17,
-        RES_PLUGPLAY      = 19,
-        RES_VXD           = 20,
-        RES_ANICURSOR     = 21,
-        RES_ANIICON       = 22,
-        RES_HTML          = 23,
-        RES_MANIFEST      = 24
+        RESTYPE_CURSOR        = 1,
+        RESTYPE_BITMAP        = 2,
+        RESTYPE_ICON          = 3,
+        RESTYPE_MENU          = 4,
+        RESTYPE_DIALOG        = 5,
+        RESTYPE_STRING        = 6,
+        RESTYPE_FONTDIR       = 7,
+        RESTYPE_FONT          = 8,
+        RESTYPE_ACCELERATOR   = 9,
+        RESTYPE_RCDATA        = 10,
+        RESTYPE_MESSAGETABLE  = 11,
+        RESTYPE_GROUP_CURSOR  = 12,
+        RESTYPE_GROUP_ICON    = 14,
+        RESTYPE_VERSION       = 16,
+        RESTYPE_DLGINCLUDE    = 17,
+        RESTYPE_PLUGPLAY      = 19,
+        RESTYPE_VXD           = 20,
+        RESTYPE_ANICURSOR     = 21,
+        RESTYPE_ANIICON       = 22,
+        RESTYPE_HTML          = 23,
+        RESTYPE_MANIFEST      = 24
     };
 
     // The neutral language (LANG_NEUTRAL, primary language 0)

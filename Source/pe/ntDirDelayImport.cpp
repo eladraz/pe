@@ -152,11 +152,11 @@ void cNtDirDelayImport::readDirectory(const cNtHeader& header,
 
     // Walk the descriptors until the all-zero terminator. Every read is bounded
     // by the section that holds the table.
-    for (uint64 offset = 0; ; offset += sizeof(IMAGE_DELAYLOAD_DESCRIPTOR))
+    for (uint64 offset = 0; ; offset += sizeof(PE_DELAYLOAD_DESCRIPTOR))
     {
         CHECK_MSG(m_modules.length() < DELAY_MAX_MODULES, "delay import: too many modules");
 
-        IMAGE_DELAYLOAD_DESCRIPTOR descriptor;
+        PE_DELAYLOAD_DESCRIPTOR descriptor;
         rvaRead(sections, address + offset, &descriptor, sizeof(descriptor));
 
         if ((descriptor.Attributes == 0) &&
@@ -171,7 +171,7 @@ void cNtDirDelayImport::readDirectory(const cNtHeader& header,
             break;
         }
 
-        bool rvaBased = (descriptor.Attributes & IMAGE_DELAYLOAD_DESCRIPTOR_ATTRIBUTE_RVA_BASED) != 0;
+        bool rvaBased = (descriptor.Attributes & PE_DELAYLOAD_ATTRIBUTE_RVA_BASED) != 0;
         uint32 nameRva = delayFieldToRva(descriptor.DllNameRVA, rvaBased, imageBase);
         uint32 iatRva  = delayFieldToRva(descriptor.ImportAddressTableRVA, rvaBased, imageBase);
         uint32 intRva  = delayFieldToRva(descriptor.ImportNameTableRVA, rvaBased, imageBase);
